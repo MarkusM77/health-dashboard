@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gesundheit">
+<meta name="theme-color" content="#1a1a2e">
+<title>Gesundheits-Dashboard</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%231a1a2e' width='100' height='100' rx='20'/><text x='50' y='68' text-anchor='middle' font-size='55'>💊</text></svg>">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --accent:#1a1a2e;
+  --bg:#f0f2f5;
+  --card:#ffffff;
+  --text:#1a1a2e;
+  --text-light:#6b7280;
+  --morning:#fff3e0;
+  --morning-accent:#f57c00;
+  --morning-border:#ffe0b2;
+  --noon:#e8f5e9;
+  --noon-accent:#388e3c;
+  --noon-border:#c8e6c9;
+  --evening:#ede7f6;
+  --evening-accent:#5e35b1;
+  --evening-border:#d1c4e9;
+  --radius:16px;
+  --shadow:0 2px 12px rgba(0,0,0,0.08);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  min-height:100dvh;
+  padding-top:var(--safe-top);
+  padding-bottom:calc(70px + var(--safe-bottom));
+  -webkit-tap-highlight-color:transparent;
+  overflow-x:hidden;
+}
+.header{
+  position:sticky;top:0;z-index:100;
+  background:var(--accent);
+  color:#fff;
+  padding:calc(12px + var(--safe-top)) 20px 14px;
+  margin-top:calc(-1 * var(--safe-top));
+}
+.header h1{font-size:1.1rem;font-weight:600;text-align:center;margin-bottom:10px}
+.date-nav{display:flex;align-items:center;justify-content:center;gap:16px}
+.date-nav button{
+  background:rgba(255,255,255,0.15);border:none;color:#fff;
+  width:44px;height:44px;border-radius:50%;font-size:1.3rem;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:background .2s;
+}
+.date-nav button:active{background:rgba(255,255,255,0.3)}
+.date-nav .date-display{font-size:1rem;font-weight:500;min-width:180px;text-align:center}
+.main-content{padding:16px;max-width:500px;margin:0 auto}
+.card{
+  background:var(--card);border-radius:var(--radius);
+  padding:20px;margin-bottom:16px;box-shadow:var(--shadow);
+}
+.card h2{font-size:1rem;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-morning{background:var(--morning);border:1px solid var(--morning-border)}
+.section-morning h2{color:var(--morning-accent)}
+.section-noon{background:var(--noon);border:1px solid var(--noon-border)}
+.section-noon h2{color:var(--noon-accent)}
+.section-evening{background:var(--evening);border:1px solid var(--evening-border)}
+.section-evening h2{color:var(--evening-accent)}
+.supplement-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 0;border-bottom:1px solid rgba(0,0,0,0.06);
+}
+.supplement-item:last-child{border-bottom:none}
+.supplement-item label{
+  flex:1;font-size:0.95rem;cursor:pointer;
+  display:flex;align-items:center;gap:12px;
+  min-height:44px;
+}
+.supplement-item input[type="checkbox"]{
+  width:24px;height:24px;accent-color:var(--accent);
+  cursor:pointer;flex-shrink:0;
+}
+.pain-item{margin-bottom:18px}
+.pain-item:last-child{margin-bottom:0}
+.pain-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.pain-label span:first-child{font-size:0.95rem;font-weight:500}
+.pain-value{
+  background:var(--accent);color:#fff;
+  border-radius:8px;padding:2px 10px;font-size:0.85rem;font-weight:600;
+  min-width:32px;text-align:center;
+}
+input[type="range"]{
+  -webkit-appearance:none;appearance:none;width:100%;height:8px;
+  border-radius:4px;background:#e0e0e0;outline:none;
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:32px;height:32px;
+  border-radius:50%;background:var(--accent);cursor:pointer;
+  border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.2);
+}
+.mood-buttons{display:flex;gap:12px;justify-content:center}
+.mood-btn{
+  flex:1;padding:16px 8px;border:2px solid #e0e0e0;border-radius:var(--radius);
+  background:var(--card);cursor:pointer;text-align:center;
+  font-size:2rem;transition:all .2s;min-height:80px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+}
+.mood-btn span{font-size:0.75rem;color:var(--text-light)}
+.mood-btn.active-good{border-color:#4caf50;background:#e8f5e9}
+.mood-btn.active-medium{border-color:#ff9800;background:#fff3e0}
+.mood-btn.active-bad{border-color:#f44336;background:#ffebee}
+.mood-btn:active{transform:scale(0.95)}
+textarea{
+  width:100%;min-height:100px;border:1px solid #e0e0e0;border-radius:12px;
+  padding:14px;font-size:0.95rem;font-family:inherit;resize:vertical;
+  outline:none;transition:border-color .2s;
+}
+textarea:focus{border-color:var(--accent)}
+.export-btn,.settings-action-btn{
+  width:100%;padding:16px;border:none;border-radius:var(--radius);
+  background:var(--accent);color:#fff;font-size:1rem;font-weight:600;
+  cursor:pointer;transition:opacity .2s;
+}
+.export-btn:active,.settings-action-btn:active{opacity:0.8}
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--card);
+  border-top:1px solid #e0e0e0;
+  display:flex;justify-content:space-around;
+  padding:8px 0 calc(8px + var(--safe-bottom));
+  z-index:100;
+}
+.nav-btn{
+  border:none;background:none;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:8px 16px;color:var(--text-light);font-size:0.7rem;
+  min-width:64px;min-height:44px;transition:color .2s;
+}
+.nav-btn .nav-icon{font-size:1.5rem}
+.nav-btn.active{color:var(--accent);font-weight:600}
+.page{display:none}
+.page.active{display:block}
+.settings-section{margin-bottom:20px}
+.settings-section h3{font-size:0.9rem;font-weight:600;margin-bottom:10px;color:var(--text-light)}
+.settings-list{list-style:none}
+.settings-list li{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 0;border-bottom:1px solid #f0f0f0;gap:8px;
+}
+.settings-list li:last-child{border-bottom:none}
+.settings-list .supp-name{flex:1;font-size:0.9rem;word-break:break-word}
+.settings-list .supp-time{font-size:0.75rem;color:var(--text-light);white-space:nowrap}
+.icon-btn{
+  width:40px;height:40px;border:none;border-radius:50%;
+  cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:background .2s;
+}
+.icon-btn.edit{background:#e3f2fd;color:#1976d2}
+.icon-btn.delete{background:#ffebee;color:#e53935}
+.icon-btn:active{opacity:0.7}
+.add-form{
+  display:flex;flex-direction:column;gap:10px;
+  padding:16px;background:#f8f9fa;border-radius:12px;margin-top:12px;
+}
+.add-form input,.add-form select{
+  padding:12px;border:1px solid #e0e0e0;border-radius:10px;
+  font-size:0.95rem;font-family:inherit;outline:none;
+}
+.add-form input:focus,.add-form select:focus{border-color:var(--accent)}
+.add-form-buttons{display:flex;gap:8px}
+.add-form-buttons button{
+  flex:1;padding:12px;border:none;border-radius:10px;
+  font-size:0.9rem;font-weight:600;cursor:pointer;
+}
+.btn-confirm{background:var(--accent);color:#fff}
+.btn-cancel{background:#e0e0e0;color:var(--text)}
+.modal-overlay{
+  display:none;position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.5);z-index:200;
+  align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--card);border-radius:var(--radius);padding:24px;
+  width:100%;max-width:340px;
+}
+.modal h3{font-size:1rem;margin-bottom:16px}
+.modal input,.modal select{
+  width:100%;padding:12px;border:1px solid #e0e0e0;border-radius:10px;
+  font-size:0.95rem;font-family:inherit;margin-bottom:10px;outline:none;
+}
+.modal-buttons{display:flex;gap:8px;margin-top:6px}
+.modal-buttons button{
+  flex:1;padding:12px;border:none;border-radius:10px;
+  font-size:0.9rem;font-weight:600;cursor:pointer;
+}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stat-card{
+  background:#f8f9fa;border-radius:12px;padding:14px;text-align:center;
+}
+.stat-card .stat-value{font-size:1.5rem;font-weight:700;color:var(--accent)}
+.stat-card .stat-label{font-size:0.75rem;color:var(--text-light);margin-top:2px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Gesundheits-Dashboard</h1>
+  <div class="date-nav">
+    <button id="prevDay" aria-label="Vorheriger Tag">&#8249;</button>
+    <div class="date-display" id="dateDisplay"></div>
+    <button id="nextDay" aria-label="Nächster Tag">&#8250;</button>
+  </div>
+</div>
+
+<!-- Page: Dashboard -->
+<div class="main-content page active" id="pageDashboard">
+
+  <!-- Morgens -->
+  <div class="card section-morning" id="sectionMorning">
+    <h2>&#9728;&#65039; Morgens</h2>
+    <div id="listMorning"></div>
+  </div>
+
+  <!-- Mittags -->
+  <div class="card section-noon" id="sectionNoon">
+    <h2>&#9788;&#65039; Mittags</h2>
+    <div id="listNoon"></div>
+  </div>
+
+  <!-- Abends -->
+  <div class="card section-evening" id="sectionEvening">
+    <h2>&#9790;&#65039; Abends</h2>
+    <div id="listEvening"></div>
+  </div>
+
+  <!-- Schmerztracking -->
+  <div class="card">
+    <h2>&#128169; Schmerztracking</h2>
+    <div class="pain-item">
+      <div class="pain-label"><span>Hüfte</span><span class="pain-value" id="painHipVal">1</span></div>
+      <input type="range" id="painHip" min="1" max="10" value="1">
+    </div>
+    <div class="pain-item">
+      <div class="pain-label"><span>Sprunggelenk</span><span class="pain-value" id="painAnkleVal">1</span></div>
+      <input type="range" id="painAnkle" min="1" max="10" value="1">
+    </div>
+    <div class="pain-item">
+      <div class="pain-label"><span>Unterer Rücken</span><span class="pain-value" id="painBackVal">1</span></div>
+      <input type="range" id="painBack" min="1" max="10" value="1">
+    </div>
+  </div>
+
+  <!-- Tagesbefinden -->
+  <div class="card">
+    <h2>&#128522; Tagesbefinden</h2>
+    <div class="mood-buttons">
+      <button class="mood-btn" data-mood="good" aria-label="Gut">&#128522;<span>Gut</span></button>
+      <button class="mood-btn" data-mood="medium" aria-label="Mittel">&#128528;<span>Mittel</span></button>
+      <button class="mood-btn" data-mood="bad" aria-label="Schlecht">&#128542;<span>Schlecht</span></button>
+    </div>
+  </div>
+
+  <!-- Notizen -->
+  <div class="card">
+    <h2>&#128221; Notizen</h2>
+    <textarea id="notes" placeholder="Notizen zum Tag..."></textarea>
+  </div>
+
+  <!-- Export -->
+  <div class="card">
+    <button class="export-btn" id="exportBtn">&#128229; Daten exportieren</button>
+  </div>
+</div>
+
+<!-- Page: Statistik -->
+<div class="main-content page" id="pageStats">
+  <div class="card">
+    <h2>&#128202; Übersicht</h2>
+    <div class="stats-grid" id="statsGrid"></div>
+  </div>
+  <div class="card">
+    <h2>&#128197; Letzte 7 Tage</h2>
+    <div id="statsHistory"></div>
+  </div>
+</div>
+
+<!-- Page: Einstellungen -->
+<div class="main-content page" id="pageSettings">
+  <div class="card">
+    <h2>&#9881;&#65039; Supplements verwalten</h2>
+    <div class="settings-section">
+      <h3>Morgens</h3>
+      <ul class="settings-list" id="settingsMorning"></ul>
+    </div>
+    <div class="settings-section">
+      <h3>Mittags</h3>
+      <ul class="settings-list" id="settingsNoon"></ul>
+    </div>
+    <div class="settings-section">
+      <h3>Abends</h3>
+      <ul class="settings-list" id="settingsEvening"></ul>
+    </div>
+    <button class="settings-action-btn" id="addSupplementBtn" style="margin-top:8px">+ Supplement hinzufügen</button>
+  </div>
+  <div class="card">
+    <h2>&#128229; Datenexport</h2>
+    <button class="export-btn" id="exportBtn2">&#128229; CSV exportieren</button>
+  </div>
+  <div class="card" style="text-align:center;color:var(--text-light);font-size:0.8rem">
+    Gesundheits-Dashboard v1.0<br>Daten werden lokal gespeichert.
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modalTitle">Supplement hinzufügen</h3>
+    <input type="text" id="modalName" placeholder="Name des Supplements">
+    <select id="modalTime">
+      <option value="morning">Morgens</option>
+      <option value="noon">Mittags</option>
+      <option value="evening">Abends</option>
+    </select>
+    <div class="modal-buttons">
+      <button class="btn-cancel" id="modalCancel">Abbrechen</button>
+      <button class="btn-confirm" id="modalConfirm">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <h3>Supplement löschen?</h3>
+    <p id="deleteMsg" style="font-size:0.9rem;color:var(--text-light);margin-bottom:16px"></p>
+    <div class="modal-buttons">
+      <button class="btn-cancel" id="deleteCancelBtn">Abbrechen</button>
+      <button class="btn-confirm" id="deleteConfirmBtn" style="background:#e53935">Löschen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-page="pageDashboard"><span class="nav-icon">&#127968;</span>Heute</button>
+  <button class="nav-btn" data-page="pageStats"><span class="nav-icon">&#128202;</span>Statistik</button>
+  <button class="nav-btn" data-page="pageSettings"><span class="nav-icon">&#9881;&#65039;</span>Einstellungen</button>
+</nav>
+
+<script>
+// ===================== DATA =====================
+const DEFAULT_SUPPLEMENTS = {
+  morning: [
+    "L-Thyroxin","L-Tyrosin","Schilddrüsenglück","Selen",
+    "Multivitamin","Vitamin D3","Kollagen","Kreatin",
+    "Glutamin","Vitamin E","Weihrauch","MSM","Brennnesselextrakt"
+  ],
+  noon: ["Omega-3 Fettsäuren","Rosenwurz"],
+  evening: [
+    "Curcumin","Magnesium Bisglycinat",
+    "Glucosamin & Chondroitin","Brennnesselextrakt"
+  ]
+};
+
+function getSupplements() {
+  const stored = localStorage.getItem('health_supplements');
+  if (stored) return JSON.parse(stored);
+  const supps = [];
+  for (const [time, names] of Object.entries(DEFAULT_SUPPLEMENTS)) {
+    names.forEach((name, i) => {
+      supps.push({ id: `${time}_${i}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`, name, time });
+    });
+  }
+  localStorage.setItem('health_supplements', JSON.stringify(supps));
+  return supps;
+}
+
+function saveSupplements(supps) {
+  localStorage.setItem('health_supplements', JSON.stringify(supps));
+}
+
+// ===================== DATE HANDLING =====================
+let currentDate = new Date();
+
+function dateKey(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function formatDate(d) {
+  const days = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+  const months = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+  const today = new Date();
+  const isToday = dateKey(d) === dateKey(today);
+  const dayName = days[d.getDay()];
+  return `${dayName}, ${d.getDate()}. ${months[d.getMonth()]} ${d.getFullYear()}${isToday ? ' (Heute)' : ''}`;
+}
+
+function isToday(d) {
+  return dateKey(d) === dateKey(new Date());
+}
+
+// ===================== DATA PERSISTENCE =====================
+function loadDayData(d) {
+  const key = 'healthlog_' + dateKey(d);
+  const stored = localStorage.getItem(key);
+  if (stored) return JSON.parse(stored);
+  return {
+    supplements: {},
+    painHip: 1,
+    painAnkle: 1,
+    painBack: 1,
+    mood: '',
+    notes: ''
+  };
+}
+
+function saveDayData(d, data) {
+  const key = 'healthlog_' + dateKey(d);
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+function getCurrentData() {
+  return loadDayData(currentDate);
+}
+
+function saveCurrentData(data) {
+  saveDayData(currentDate, data);
+}
+
+// ===================== RENDERING =====================
+function renderDate() {
+  document.getElementById('dateDisplay').textContent = formatDate(currentDate);
+  const nextBtn = document.getElementById('nextDay');
+  nextBtn.style.visibility = isToday(currentDate) ? 'hidden' : 'visible';
+}
+
+function renderSupplements() {
+  const supps = getSupplements();
+  const data = getCurrentData();
+  const groups = { morning: 'listMorning', noon: 'listNoon', evening: 'listEvening' };
+
+  for (const [time, containerId] of Object.entries(groups)) {
+    const container = document.getElementById(containerId);
+    const items = supps.filter(s => s.time === time);
+    container.innerHTML = '';
+
+    if (items.length === 0) {
+      container.innerHTML = '<div style="padding:10px 0;color:var(--text-light);font-size:0.85rem">Keine Supplements</div>';
+      continue;
+    }
+
+    items.forEach(s => {
+      const div = document.createElement('div');
+      div.className = 'supplement-item';
+      const checked = data.supplements[s.id] ? 'checked' : '';
+      div.innerHTML = `<label><input type="checkbox" data-supp-id="${s.id}" ${checked}>${s.name}</label>`;
+      container.appendChild(div);
+    });
+  }
+
+  // Attach events
+  document.querySelectorAll('[data-supp-id]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const d = getCurrentData();
+      d.supplements[cb.dataset.suppId] = cb.checked;
+      saveCurrentData(d);
+    });
+  });
+}
+
+function renderPain() {
+  const data = getCurrentData();
+  const hip = document.getElementById('painHip');
+  const ankle = document.getElementById('painAnkle');
+  const back = document.getElementById('painBack');
+
+  hip.value = data.painHip;
+  ankle.value = data.painAnkle;
+  back.value = data.painBack;
+
+  document.getElementById('painHipVal').textContent = data.painHip;
+  document.getElementById('painAnkleVal').textContent = data.painAnkle;
+  document.getElementById('painBackVal').textContent = data.painBack;
+}
+
+function renderMood() {
+  const data = getCurrentData();
+  document.querySelectorAll('.mood-btn').forEach(btn => {
+    btn.classList.remove('active-good', 'active-medium', 'active-bad');
+    if (btn.dataset.mood === data.mood) {
+      btn.classList.add(`active-${data.mood}`);
+    }
+  });
+}
+
+function renderNotes() {
+  const data = getCurrentData();
+  document.getElementById('notes').value = data.notes || '';
+}
+
+function renderAll() {
+  renderDate();
+  renderSupplements();
+  renderPain();
+  renderMood();
+  renderNotes();
+}
+
+// ===================== EVENTS =====================
+document.getElementById('prevDay').addEventListener('click', () => {
+  currentDate = new Date(currentDate);
+  currentDate.setDate(currentDate.getDate() - 1);
+  renderAll();
+});
+
+document.getElementById('nextDay').addEventListener('click', () => {
+  if (!isToday(currentDate)) {
+    currentDate = new Date(currentDate);
+    currentDate.setDate(currentDate.getDate() + 1);
+    renderAll();
+  }
+});
+
+// Pain sliders
+['painHip', 'painAnkle', 'painBack'].forEach(id => {
+  const slider = document.getElementById(id);
+  const valEl = document.getElementById(id + 'Val');
+  slider.addEventListener('input', () => {
+    valEl.textContent = slider.value;
+    const d = getCurrentData();
+    d[id] = parseInt(slider.value);
+    saveCurrentData(d);
+  });
+});
+
+// Mood buttons
+document.querySelectorAll('.mood-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const d = getCurrentData();
+    d.mood = btn.dataset.mood;
+    saveCurrentData(d);
+    renderMood();
+  });
+});
+
+// Notes
+document.getElementById('notes').addEventListener('input', () => {
+  const d = getCurrentData();
+  d.notes = document.getElementById('notes').value;
+  saveCurrentData(d);
+});
+
+// Navigation
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(btn.dataset.page).classList.add('active');
+
+    if (btn.dataset.page === 'pageStats') renderStats();
+    if (btn.dataset.page === 'pageSettings') renderSettings();
+  });
+});
+
+// ===================== SETTINGS =====================
+let editingSuppId = null;
+let deletingSuppId = null;
+
+function renderSettings() {
+  const supps = getSupplements();
+  const groups = { morning: 'settingsMorning', noon: 'settingsNoon', evening: 'settingsEvening' };
+  const timeLabels = { morning: 'Morgens', noon: 'Mittags', evening: 'Abends' };
+
+  for (const [time, containerId] of Object.entries(groups)) {
+    const container = document.getElementById(containerId);
+    const items = supps.filter(s => s.time === time);
+    container.innerHTML = '';
+
+    if (items.length === 0) {
+      container.innerHTML = '<li style="color:var(--text-light);font-size:0.85rem;justify-content:center">Keine Einträge</li>';
+      continue;
+    }
+
+    items.forEach(s => {
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <span class="supp-name">${s.name}</span>
+        <button class="icon-btn edit" data-edit-id="${s.id}" aria-label="Bearbeiten">&#9998;</button>
+        <button class="icon-btn delete" data-delete-id="${s.id}" aria-label="Löschen">&#128465;</button>
+      `;
+      container.appendChild(li);
+    });
+  }
+
+  // Edit buttons
+  document.querySelectorAll('[data-edit-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const supp = getSupplements().find(s => s.id === btn.dataset.editId);
+      if (!supp) return;
+      editingSuppId = supp.id;
+      document.getElementById('modalTitle').textContent = 'Supplement bearbeiten';
+      document.getElementById('modalName').value = supp.name;
+      document.getElementById('modalTime').value = supp.time;
+      document.getElementById('modal').classList.add('open');
+    });
+  });
+
+  // Delete buttons
+  document.querySelectorAll('[data-delete-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const supp = getSupplements().find(s => s.id === btn.dataset.deleteId);
+      if (!supp) return;
+      deletingSuppId = supp.id;
+      document.getElementById('deleteMsg').textContent = `"${supp.name}" wirklich löschen?`;
+      document.getElementById('deleteModal').classList.add('open');
+    });
+  });
+}
+
+// Add supplement button
+document.getElementById('addSupplementBtn').addEventListener('click', () => {
+  editingSuppId = null;
+  document.getElementById('modalTitle').textContent = 'Supplement hinzufügen';
+  document.getElementById('modalName').value = '';
+  document.getElementById('modalTime').value = 'morning';
+  document.getElementById('modal').classList.add('open');
+});
+
+// Modal confirm
+document.getElementById('modalConfirm').addEventListener('click', () => {
+  const name = document.getElementById('modalName').value.trim();
+  const time = document.getElementById('modalTime').value;
+  if (!name) return;
+
+  const supps = getSupplements();
+  if (editingSuppId) {
+    const supp = supps.find(s => s.id === editingSuppId);
+    if (supp) {
+      supp.name = name;
+      supp.time = time;
+    }
+  } else {
+    supps.push({
+      id: `${time}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`,
+      name,
+      time
+    });
+  }
+
+  saveSupplements(supps);
+  document.getElementById('modal').classList.remove('open');
+  renderSettings();
+  renderSupplements();
+});
+
+// Modal cancel
+document.getElementById('modalCancel').addEventListener('click', () => {
+  document.getElementById('modal').classList.remove('open');
+});
+
+// Delete confirm
+document.getElementById('deleteConfirmBtn').addEventListener('click', () => {
+  if (deletingSuppId) {
+    const supps = getSupplements().filter(s => s.id !== deletingSuppId);
+    saveSupplements(supps);
+    deletingSuppId = null;
+  }
+  document.getElementById('deleteModal').classList.remove('open');
+  renderSettings();
+  renderSupplements();
+});
+
+document.getElementById('deleteCancelBtn').addEventListener('click', () => {
+  document.getElementById('deleteModal').classList.remove('open');
+});
+
+// Close modals on overlay click
+['modal', 'deleteModal'].forEach(id => {
+  document.getElementById(id).addEventListener('click', (e) => {
+    if (e.target === document.getElementById(id)) {
+      document.getElementById(id).classList.remove('open');
+    }
+  });
+});
+
+// ===================== STATISTICS =====================
+function renderStats() {
+  const today = new Date();
+  let totalDays = 0;
+  let totalSupps = 0;
+  let possibleSupps = 0;
+  let moodCounts = { good: 0, medium: 0, bad: 0 };
+  let painSums = { hip: 0, ankle: 0, back: 0 };
+  let painDays = 0;
+
+  // Scan last 90 days
+  for (let i = 0; i < 90; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const key = 'healthlog_' + dateKey(d);
+    const stored = localStorage.getItem(key);
+    if (!stored) continue;
+
+    totalDays++;
+    const data = JSON.parse(stored);
+
+    const checked = Object.values(data.supplements || {}).filter(v => v).length;
+    const total = Object.keys(data.supplements || {}).length;
+    totalSupps += checked;
+    possibleSupps += total;
+
+    if (data.mood) moodCounts[data.mood]++;
+
+    if (data.painHip > 1 || data.painAnkle > 1 || data.painBack > 1) {
+      painSums.hip += data.painHip || 1;
+      painSums.ankle += data.painAnkle || 1;
+      painSums.back += data.painBack || 1;
+      painDays++;
+    }
+  }
+
+  const grid = document.getElementById('statsGrid');
+  const adherence = possibleSupps > 0 ? Math.round((totalSupps / possibleSupps) * 100) : 0;
+  const avgHip = painDays > 0 ? (painSums.hip / painDays).toFixed(1) : '-';
+  const avgAnkle = painDays > 0 ? (painSums.ankle / painDays).toFixed(1) : '-';
+  const avgBack = painDays > 0 ? (painSums.back / painDays).toFixed(1) : '-';
+
+  grid.innerHTML = `
+    <div class="stat-card"><div class="stat-value">${totalDays}</div><div class="stat-label">Erfasste Tage</div></div>
+    <div class="stat-card"><div class="stat-value">${adherence}%</div><div class="stat-label">Supplement-Treue</div></div>
+    <div class="stat-card"><div class="stat-value">${avgHip}</div><div class="stat-label">Ø Hüfte</div></div>
+    <div class="stat-card"><div class="stat-value">${avgBack}</div><div class="stat-label">Ø Rücken</div></div>
+  `;
+
+  // Last 7 days
+  const history = document.getElementById('statsHistory');
+  let html = '<div style="font-size:0.85rem">';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const data = loadDayData(d);
+    const moodEmoji = data.mood === 'good' ? '\u{1F60A}' : data.mood === 'medium' ? '\u{1F610}' : data.mood === 'bad' ? '\u{1F61E}' : '\u{2796}';
+    const suppCount = Object.values(data.supplements || {}).filter(v => v).length;
+    const suppTotal = Object.keys(data.supplements || {}).length;
+    const dayLabel = i === 0 ? 'Heute' : i === 1 ? 'Gestern' : formatDate(d).split(',')[0] + ', ' + d.getDate() + '.';
+
+    html += `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f0f0f0">
+      <span>${dayLabel}</span>
+      <span style="display:flex;gap:12px;align-items:center">
+        <span title="Supplements">\u{1F48A} ${suppCount}/${suppTotal}</span>
+        <span title="Befinden">${moodEmoji}</span>
+      </span>
+    </div>`;
+  }
+  html += '</div>';
+  history.innerHTML = html;
+}
+
+// ===================== CSV EXPORT =====================
+function exportCSV() {
+  const supps = getSupplements();
+  const headers = ['Datum'];
+  supps.forEach(s => headers.push(s.name + ' (' + ({morning:'Morgens',noon:'Mittags',evening:'Abends'}[s.time]) + ')'));
+  headers.push('Schmerz_Hüfte', 'Schmerz_Sprunggelenk', 'Schmerz_Rücken', 'Befinden', 'Notiz');
+
+  const rows = [headers];
+
+  // Collect all stored days
+  const allKeys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith('healthlog_')) {
+      allKeys.push(key.replace('healthlog_', ''));
+    }
+  }
+  allKeys.sort();
+
+  allKeys.forEach(dk => {
+    const data = JSON.parse(localStorage.getItem('healthlog_' + dk));
+    const row = [dk];
+    supps.forEach(s => {
+      row.push(data.supplements && data.supplements[s.id] ? '1' : '0');
+    });
+    row.push(data.painHip || 1);
+    row.push(data.painAnkle || 1);
+    row.push(data.painBack || 1);
+    row.push(data.mood || '');
+    row.push('"' + (data.notes || '').replace(/"/g, '""') + '"');
+    rows.push(row);
+  });
+
+  const csv = rows.map(r => r.join(';')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `gesundheit_export_${dateKey(new Date())}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('exportBtn').addEventListener('click', exportCSV);
+document.getElementById('exportBtn2').addEventListener('click', exportCSV);
+
+// ===================== SERVICE WORKER =====================
+const SW_CODE = `
+const CACHE_NAME = 'health-dashboard-v1';
+const ASSETS = ['/'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    caches.match(e.request).then(r => r || fetch(e.request).then(resp => {
+      const clone = resp.clone();
+      caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone));
+      return resp;
+    }).catch(() => caches.match('/')))
+  );
+});
+`;
+
+if ('serviceWorker' in navigator) {
+  const swBlob = new Blob([SW_CODE], { type: 'application/javascript' });
+  const swUrl = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swUrl).catch(() => {
+    // Blob SW not supported (Safari), try file-based approach silently
+  });
+}
+
+// ===================== MANIFEST =====================
+const manifest = {
+  name: "Gesundheits-Dashboard",
+  short_name: "Gesundheit",
+  description: "Persönliches Gesundheits-Dashboard",
+  start_url: ".",
+  display: "standalone",
+  background_color: "#f0f2f5",
+  theme_color: "#1a1a2e",
+  icons: [{
+    src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect fill='%231a1a2e' width='512' height='512' rx='100'/><text x='256' y='350' text-anchor='middle' font-size='280'>💊</text></svg>",
+    sizes: "512x512",
+    type: "image/svg+xml",
+    purpose: "any maskable"
+  }]
+};
+
+const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+const manifestUrl = URL.createObjectURL(manifestBlob);
+const linkEl = document.createElement('link');
+linkEl.rel = 'manifest';
+linkEl.href = manifestUrl;
+document.head.appendChild(linkEl);
+// Remove the static manifest link if present
+const existingManifest = document.querySelector('link[href="manifest.json"]');
+if (existingManifest) existingManifest.remove();
+
+// ===================== INIT =====================
+renderAll();
+</script>
+</body>
+</html>
